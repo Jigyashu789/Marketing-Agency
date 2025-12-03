@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Marketing Research Agent</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="/static/css/style.css">
+    <!-- Marked.js for Markdown Rendering -->
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+</head>
+
+<body>
+    <!-- Sidebar -->
+    <div class="sidebar">
+        <div class="logo">
+            <span>🚀</span> Marketing Agent
+        </div>
+        <nav>
+            <div class="nav-item active" id="newChatBtn">
+                <span>💬</span> New Chat
+            </div>
+            <div class="nav-item" id="historyBtn">
+                <span>📜</span> History
+            </div>
+            <div class="nav-item" id="settingsBtn">
+                <span>⚙️</span> Settings
+            </div>
+        </nav>
+
+        <!-- History List (Hidden by default) -->
+        <div id="historyList" class="history-list"></div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main">
+        <div class="chat-container" id="chat-container">
+            <!-- Welcome Message -->
+            <div class="message">
+                <div class="avatar agent">🤖</div>
+                <div class="content">
+                    <h3>Hello! I'm your Marketing Research Assistant.</h3>
+                    <p>I can help you with SEO strategies, content marketing ideas, and market analysis using my
+                        Knowledge Graph and RAG capabilities.</p>
+                    <p>Try asking: <code>How to improve SEO?</code> or <code>What is Content Marketing?</code></p>
+                </div>
+            </div>
+        </div>
+
+        <div class="input-area">
+            <div class="input-box">
+                <input type="text" id="queryInput" placeholder="Ask a marketing question..." autocomplete="off">
+                <button id="sendBtn" class="send-btn">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="22" y1="2" x2="11" y2="13"></line>
+                        <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+                    </svg>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Settings Modal -->
+    <div id="settingsModal" class="modal">
+        <div class="modal-content">
+            <span class="close">&times;</span>
+            <h2>Settings</h2>
+            <div class="form-group">
+                <label for="hfToken">Hugging Face API Token</label>
+                <input type="password" id="hfToken" placeholder="hf_...">
+            </div>
+            <button id="saveSettingsBtn">Save Settings</button>
+        </div>
+    </div>
+
+    <!-- Custom JS -->
+    <script src="/static/js/main.js"></script>
+</body>
+
+</html>
