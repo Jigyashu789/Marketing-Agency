@@ -1,7 +1,6 @@
 from typing import TypedDict, List, Annotated
 import operator
 from langgraph.graph import StateGraph, END
-from langchain_core.messages import HumanMessage, SystemMessage
 from huggingface_hub import InferenceClient
 from dotenv import load_dotenv
 import os
@@ -18,18 +17,25 @@ class AgentState(TypedDict):
     documents: List[str]
     answer: str
 
-# Initialize components
+# Initialize components. The vector store (which loads an embedding model)
+# is created on first use, so importing this module stays fast and testable.
 kg = MarketingKnowledgeGraph()
-rag = MarketingRAG()
-# Ingest data on startup for prototype simplicity
-rag.ingest_mock_data()
+_rag = None
+
+
+def get_rag() -> MarketingRAG:
+    global _rag
+    if _rag is None:
+        _rag = MarketingRAG()
+        _rag.ingest_mock_data()
+    return _rag
 
 # Initialize LLM
 hf_token = os.getenv("HF_API_KEY")
+model_id = os.getenv("HF_MODEL", "HuggingFaceH4/zephyr-7b-beta")
 if hf_token:
     # Use Hugging Face Inference API
     client = InferenceClient(token=hf_token)
-    model_id = "HuggingFaceH4/zephyr-7b-beta"
 else:
     print("WARNING: HF_API_KEY not found. Using a dummy LLM for demonstration.")
     client = None
@@ -38,7 +44,7 @@ def update_api_key(new_key: str):
     global client, hf_token
     hf_token = new_key
     client = InferenceClient(token=hf_token)
-    print(f"Updated HF API Key. Client re-initialized.")
+    print("Updated HF API Key. Client re-initialized.")
 
 def expand_query_node(state: AgentState):
     query = state["query"]
@@ -50,15 +56,15 @@ def expand_query_node(state: AgentState):
 def retrieve_node(state: AgentState):
     query = state["query"]
     expanded = state["expanded_terms"]
-    print(f"--- Retrieving Documents ---")
-    docs = rag.search(query, expanded)
+    print("--- Retrieving Documents ---")
+    docs = get_rag().search(query, expanded)
     doc_contents = [doc.page_content for doc in docs]
     return {"documents": doc_contents}
 
 def generate_node(state: AgentState):
     query = state["query"]
     docs = state["documents"]
-    print(f"--- Generating Answer ---")
+    print("--- Generating Answer ---")
     
     context = "\n\n".join(docs)
     
@@ -84,7 +90,10 @@ def generate_node(state: AgentState):
             answer = f"Error calling Hugging Face API: {str(e)}"
     else:
         # Dummy response
-        answer = "This is a simulated response. Please provide a HF_API_KEY for real Llama-3 generation."
+        answer = (
+            "This is a simulated response (no HF_API_KEY set). Add your Hugging Face key "
+            "in Settings or .env to get real answers. Retrieved context:\n\n" + context
+        )
         
     return {"answer": answer}
 
