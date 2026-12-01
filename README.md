@@ -20,6 +20,8 @@ A lightweight AI agent that performs marketing research tasks using **Graph RAG*
    Create a `.env` file with your Hugging Face API Key (optional, defaults to mock if missing):
    ```
    HF_API_KEY=hf_...
+   # optional, defaults to HuggingFaceH4/zephyr-7b-beta
+   HF_MODEL=HuggingFaceH4/zephyr-7b-beta
    ```
 
 3. **Run the Server**:
@@ -52,6 +54,14 @@ A lightweight AI agent that performs marketing research tasks using **Graph RAG*
   "related_concepts": ["Keyword Research", "Content Marketing", ...],
   "source_docs": ["..."]
 }
+```
+
+## Tests
+
+```bash
+pip install -r requirements-dev.txt
+pytest                         # offline unit + API tests
+python scripts/smoke_test.py   # end-to-end check against a running server
 ```
 
 ## Documentation

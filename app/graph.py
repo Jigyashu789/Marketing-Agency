@@ -1,3 +1,5 @@
+import re
+
 import networkx as nx
 from typing import List
 
@@ -41,7 +43,12 @@ class MarketingKnowledgeGraph:
             ("Conversion Rate Optimization", "Landing Page"),
             ("Conversion Rate Optimization", "Call to Action"),
             ("Google Ads", "Keyword Research"),
-            ("Google Ads", "PPC"),
+            ("Digital Marketing", "Email Marketing"),
+            ("Email Marketing", "Lead Generation"),
+            ("Digital Marketing", "Affiliate Marketing"),
+            ("Analytics", "A/B Testing"),
+            ("Analytics", "Conversion Rate Optimization"),
+            ("Landing Page", "Lead Generation"),
         ]
         self.graph.add_edges_from(relationships)
 
@@ -51,14 +58,14 @@ class MarketingKnowledgeGraph:
         Simple implementation: look for exact matches of graph nodes in the query
         and return their neighbors.
         """
-        query_lower = query.lower()
         related_terms = set()
-        
-        # Find matching nodes in the query
-        found_nodes = []
-        for node in self.graph.nodes():
-            if node.lower() in query_lower:
-                found_nodes.append(node)
+
+        # Find concepts mentioned in the query as whole words/phrases,
+        # so "SEO" doesn't match inside unrelated words.
+        found_nodes = [
+            node for node in self.graph.nodes()
+            if re.search(rf"(?<!\w){re.escape(node)}(?!\w)", query, flags=re.IGNORECASE)
+        ]
         
         # Get neighbors
         for node in found_nodes:
@@ -68,7 +75,7 @@ class MarketingKnowledgeGraph:
             neighbors = list(self.graph.neighbors(node))
             related_terms.update(neighbors)
             
-        return list(related_terms)
+        return sorted(related_terms)
 
 if __name__ == "__main__":
     kg = MarketingKnowledgeGraph()

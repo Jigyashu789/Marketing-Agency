@@ -1,23 +1,7 @@
-import chromadb
-from langchain_community.vectorstores import Chroma
+from langchain_chroma import Chroma
 from langchain_core.documents import Document
-from langchain_community.embeddings import FakeEmbeddings
-# In a real scenario, use OpenAIEmbeddings or similar. 
-# For prototype without guaranteed keys, FakeEmbeddings or HuggingFace (local) is safer.
-# But let's try to use OpenAI if available, else fallback? 
-# For simplicity and "lightweight" prototype, let's use a simple local embedding or Fake if just testing logic.
-# I will use FakeEmbeddings for the "structure" to work without keys, 
-# but I'll add a comment to swap to OpenAIEmbeddings.
-# Actually, to make it "working", I should probably use a real one if possible. 
-# I'll use `sentence-transformers` (HuggingFace) if I can install it, or just Fake for the "prototype" structure 
-# if I want to avoid massive downloads. 
-# Let's stick to FakeEmbeddings for the *initial* code to ensure it runs immediately, 
-# but I will add a TODO to switch. 
-# WAIT: The prompt asks for a "working prototype". Fake embeddings won't give good results.
-# I will use `sentence-transformers` (all-MiniLM-L6-v2) which is small and effective.
-# I need to add `sentence-transformers` to requirements.
+from langchain_huggingface import HuggingFaceEmbeddings
 
-from langchain_community.embeddings import HuggingFaceEmbeddings
 
 class MarketingRAG:
     def __init__(self):
@@ -67,10 +51,12 @@ class MarketingRAG:
             Document(page_content=item["text"], metadata={"source": item["source"]})
             for item in mock_data
         ]
-        
-        # Add to vector store
-        self.vector_store.add_documents(documents)
-        print("Mock data ingested.")
+        # Stable IDs make ingestion an upsert: restarting the server no longer
+        # appends another copy of every document to the persistent store.
+        ids = [f"mock-{i}" for i in range(len(documents))]
+
+        self.vector_store.add_documents(documents, ids=ids)
+        print(f"Mock data ingested ({len(documents)} documents).")
 
     def search(self, query: str, related_terms: list[str] = None, k: int = 3):
         """
